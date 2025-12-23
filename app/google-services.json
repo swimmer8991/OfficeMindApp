@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "994612409338",
+    "project_id": "officemind-687c2",
+    "storage_bucket": "officemind-687c2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:994612409338:android:e99083fbe1324d64292a43",
+        "android_client_info": {
+          "package_name": "com.example.officemind"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDi_RzFX3Anida_TLp5BZaXc05GzeT8CUg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

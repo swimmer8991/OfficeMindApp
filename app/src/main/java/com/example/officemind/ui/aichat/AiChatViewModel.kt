@@ -6,6 +6,7 @@ import com.example.officemind.BuildConfig
 import com.google.ai.client.generativeai.GenerativeModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -21,9 +22,15 @@ class AiChatViewModel @Inject constructor() : ViewModel() {
     private val _messages = MutableStateFlow<List<AiMessage>>(emptyList())
     val messages = _messages.asStateFlow()
 
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
     fun sendMessage(text: String) {
         val userMessage = AiMessage(text, isUser = true)
         _messages.value += userMessage
+
+        //Loading
+        _isLoading.value = true
 
         viewModelScope.launch {
             try {
@@ -34,6 +41,8 @@ class AiChatViewModel @Inject constructor() : ViewModel() {
 
             } catch (e: Exception) {
                 _messages.value += AiMessage("Error: ${e.message}", isUser = false)
+            } finally {
+                _isLoading.value = false
             }
         }
     }

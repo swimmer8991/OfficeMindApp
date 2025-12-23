@@ -39,6 +39,7 @@ fun AiChatScreen(
     viewModel: AiChatViewModel = hiltViewModel()
 ) {
     val messages by viewModel.messages.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
 
     var input by remember { mutableStateOf("") }
 
@@ -51,6 +52,12 @@ fun AiChatScreen(
             modifier = Modifier.weight(1f),
             reverseLayout = true
         ) {
+            if (isLoading) {
+                item {
+                    ChatBubble(AiMessage("...", isUser = false))
+                    Spacer(Modifier.height(6.dp))
+                }
+            }
             items(messages.reversed()) { msg ->
                 ChatBubble(msg)
                 Spacer(Modifier.height(6.dp))

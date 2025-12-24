@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import com.example.officemind.ui.notes.NotesScreen
 import com.example.officemind.ui.auth.SignInScreen
 import com.example.officemind.ui.auth.SignUpScreen
+import com.example.officemind.ui.notes.AddNoteScreen
 import com.example.officemind.ui.settings.LogoutScreen
 import com.example.officemind.ui.splash.SplashScreen
 
@@ -15,10 +16,10 @@ sealed class Screen(val route: String) {
     object Splash : Screen("splash")
     object SignIn : Screen("sign_in")
     object SignUp : Screen("sign_up")
-    object Logout : Screen("logout")
 
     // Bottom navigation
     object Notes : Screen("notes")
+    object AddNote : Screen("add_note")
     object AiChat : Screen("ai_chat")
     object Profile : Screen("profile")
 }

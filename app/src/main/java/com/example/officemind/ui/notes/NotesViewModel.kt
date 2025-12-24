@@ -18,8 +18,11 @@ class NotesViewModel @Inject constructor(
 
     val notes = repo.getNotes() // Flow<List<Note>>
 
-    fun addNote(text: String) = viewModelScope.launch {
-        repo.addNote(text)
+    fun addNote(title: String, text: String) = viewModelScope.launch {
+        repo.addNote(
+            title = title,
+            text = text
+        )
     }
 
     fun deleteNote(id: String) = viewModelScope.launch {

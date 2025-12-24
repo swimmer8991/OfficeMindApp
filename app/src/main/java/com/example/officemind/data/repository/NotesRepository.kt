@@ -12,8 +12,11 @@ class NotesRepository @Inject constructor(
     fun getNotes(): Flow<List<Note>> =
         service.observeNotes()
 
-    suspend fun addNote(text: String) {
-        val note = Note(text = text)
+    suspend fun addNote(title: String, text: String) {
+        val note = Note(
+            title = title,
+            text = text
+        )
         service.addNote(note)
     }
 

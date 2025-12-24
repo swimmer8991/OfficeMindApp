@@ -22,6 +22,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.officemind.ui.aichat.AiChatScreen
+import com.example.officemind.ui.notes.AddNoteScreen
 import com.example.officemind.ui.notes.NotesScreen
 import com.example.officemind.ui.settings.LogoutScreen
 
@@ -84,11 +85,17 @@ fun MainScreen(
         ) {
 
             composable(Screen.Notes.route) {
-                NotesScreen()
+                NotesScreen(navController = navController)
             }
 
             composable(Screen.AiChat.route) {
                 TicketsScreen()
+            }
+
+            composable(Screen.AddNote.route) {
+                AddNoteScreen(
+                    onSave = { navController.popBackStack() }
+                )
             }
 
             composable(Screen.Profile.route) {

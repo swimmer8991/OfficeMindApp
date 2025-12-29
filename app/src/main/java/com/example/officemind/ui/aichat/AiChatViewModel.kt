@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.officemind.BuildConfig
 import com.google.ai.client.generativeai.GenerativeModel
+import com.google.ai.client.generativeai.type.Content
+import com.google.ai.client.generativeai.type.content
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,37 +21,56 @@ class AiChatViewModel @Inject constructor() : ViewModel() {
         apiKey = BuildConfig.GEMINI_API_KEY
     )
 
-    private val _messages = MutableStateFlow<List<AiMessage>>(emptyList())
+    /** UI messages */
+    private val _messages = MutableStateFlow<List<ChatMessage>>(emptyList())
     val messages = _messages.asStateFlow()
 
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    /** Gemini history */
+    private val history = mutableListOf<Content>()
 
     fun sendMessage(text: String) {
-        val userMessage = AiMessage(text, isUser = true)
-        _messages.value += userMessage
+        if (text.isBlank()) return
 
-        //Loading
-        _isLoading.value = true
+        // 1️⃣ UI: добавляем сообщение пользователя
+        _messages.value += ChatMessage.User(text)
+
+        // 2️⃣ Gemini history
+        history += content(role = "user") { text(text) }
+
+        // 3️⃣ UI: показываем "Typing..."
+        _messages.value += ChatMessage.Typing
 
         viewModelScope.launch {
             try {
-                val response = model.generateContent(text)
+                val chat = model.startChat(history)
+
+                val response = chat.sendMessage(text)
                 val reply = response.text ?: "No response"
 
-                _messages.value += AiMessage(reply, isUser = false)
+                // 4️⃣ Убираем Typing
+                _messages.value = _messages.value.dropLast(1)
+
+                // 5️⃣ UI: добавляем ответ AI
+                _messages.value += ChatMessage.Ai(reply)
+
+                // 6️⃣ Gemini history
+                history += content(role = "model") { text(reply) }
 
             } catch (e: Exception) {
-                _messages.value += AiMessage("Error: ${e.message}", isUser = false)
-            } finally {
-                _isLoading.value = false
+                _messages.value = _messages.value.dropLast(1)
+                _messages.value += ChatMessage.Ai("Error: ${e.message}")
             }
         }
     }
 
+    fun clearChat() {
+        history.clear()
+        _messages.value = emptyList()
+    }
 }
 
-data class AiMessage(
-    val text: String,
-    val isUser: Boolean
-)
+sealed class ChatMessage {
+    data class User(val text: String) : ChatMessage()
+    data class Ai(val text: String) : ChatMessage()
+    object Typing : ChatMessage()
+}

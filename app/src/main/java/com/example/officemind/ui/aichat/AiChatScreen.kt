@@ -21,9 +21,11 @@ import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,13 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.coroutines.delay
 
 @Composable
 fun AiChatScreen(
     viewModel: AiChatViewModel = hiltViewModel()
 ) {
     val messages by viewModel.messages.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
 
     var input by remember { mutableStateOf("") }
 
@@ -52,12 +54,6 @@ fun AiChatScreen(
             modifier = Modifier.weight(1f),
             reverseLayout = true
         ) {
-            if (isLoading) {
-                item {
-                    ChatBubble(AiMessage("...", isUser = false))
-                    Spacer(Modifier.height(6.dp))
-                }
-            }
             items(messages.reversed()) { msg ->
                 ChatBubble(msg)
                 Spacer(Modifier.height(6.dp))
@@ -91,25 +87,82 @@ fun AiChatScreen(
 }
 
 @Composable
-fun ChatBubble(msg: AiMessage) {
-    val bg = if (msg.isUser) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
-    val textColor = if (msg.isUser) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
-    val alignment: Alignment = (if (msg.isUser) Alignment.TopEnd else Alignment.TopStart)
+fun ChatBubble(message: ChatMessage) {
+    val isUser = message is ChatMessage.User
+
+    val backgroundColor = when (message) {
+        is ChatMessage.User -> MaterialTheme.colorScheme.primary
+        is ChatMessage.Ai,
+        ChatMessage.Typing -> MaterialTheme.colorScheme.secondaryContainer
+    }
+
+    val textColor = when (message) {
+        is ChatMessage.User -> MaterialTheme.colorScheme.onPrimary
+        else -> MaterialTheme.colorScheme.onSecondaryContainer
+    }
+
+    val alignment = if (isUser) Alignment.CenterEnd else Alignment.CenterStart
 
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = alignment
     ) {
-        Box(
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = backgroundColor,
+            tonalElevation = 2.dp,
             modifier = Modifier
-                .padding(4.dp)
-                .background(bg, RoundedCornerShape(12.dp))
-                .padding(12.dp)
-                .widthIn(max = 280.dp)
+                .padding(vertical = 4.dp, horizontal = 8.dp)
+                .widthIn(max = 320.dp)
         ) {
-            SelectionContainer {
-                Text(msg.text, color = textColor)
+            Box(modifier = Modifier.padding(14.dp)) {
+                when (message) {
+                    is ChatMessage.User -> {
+                        Text(
+                            text = message.text,
+                            color = textColor,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+
+                    is ChatMessage.Ai -> {
+                        Text(
+                            text = message.text,
+                            color = textColor,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+
+                    ChatMessage.Typing -> {
+                        TypingDots()
+                    }
+                }
             }
         }
     }
 }
+
+@Composable
+fun TypingDots() {
+    var dots by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            dots = "."
+            delay(300)
+            dots = ".."
+            delay(300)
+            dots = "..."
+            delay(300)
+            dots = ""
+            delay(300)
+        }
+    }
+
+    Text(
+        text = "Typing$dots",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSecondaryContainer
+    )
+}
+

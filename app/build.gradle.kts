@@ -87,4 +87,6 @@ dependencies {
     implementation("androidx.hilt:hilt-navigation-compose:1.1.0")
 
     implementation(libs.generativeai)
+
+    implementation(libs.compose.markdown)
 }

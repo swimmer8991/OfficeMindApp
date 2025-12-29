@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
+import dev.jeziellago.compose.markdowntext.MarkdownText
 
 @Composable
 fun AiChatScreen(
@@ -126,8 +127,8 @@ fun ChatBubble(message: ChatMessage) {
                     }
 
                     is ChatMessage.Ai -> {
-                        Text(
-                            text = message.text,
+                        MarkdownText(
+                            markdown = message.text,
                             color = textColor,
                             style = MaterialTheme.typography.bodyLarge
                         )

@@ -20,6 +20,9 @@ sealed class Screen(val route: String) {
     // Bottom navigation
     object Notes : Screen("notes")
     object AddNote : Screen("add_note")
+    object EditNote : Screen("edit_note/{noteId}") {
+        fun create(noteId: String) = "edit_note/$noteId"
+    }
     object AiChat : Screen("ai_chat")
     object Profile : Screen("profile")
 }

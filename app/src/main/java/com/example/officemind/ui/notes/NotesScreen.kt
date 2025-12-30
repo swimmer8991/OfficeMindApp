@@ -3,6 +3,7 @@ package com.example.officemind.ui.notes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -91,7 +92,10 @@ fun NotesScreen(
                 items(notes, key = { it.id }) { note ->
                     SwipeableNoteCard(
                         note = note,
-                        onDelete = { viewModel.deleteNote(it.id) }
+                        onDelete = { viewModel.deleteNote(it.id) },
+                        onClick = {
+                            navController.navigate(Screen.EditNote.create(note.id))
+                        }
                     )
                 }
             }
@@ -102,7 +106,8 @@ fun NotesScreen(
 @Composable
 fun SwipeableNoteCard(
     note: Note,
-    onDelete: (Note) -> Unit
+    onDelete: (Note) -> Unit,
+    onClick: () -> Unit
 ) {
     var offsetX by remember { mutableStateOf(0f) }
     val animatedOffset by animateFloatAsState(targetValue = offsetX)
@@ -113,6 +118,7 @@ fun SwipeableNoteCard(
         .fillMaxWidth()
         .height(IntrinsicSize.Min)
         .background(MaterialTheme.colorScheme.background)
+        .clickable { onClick() }
     ) {
         // Кнопка Delete под карточкой
         Box(

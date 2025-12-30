@@ -3,6 +3,7 @@ package com.example.officemind.data.repository
 import com.example.officemind.data.firebase.FirebaseNotesService
 import com.example.officemind.domain.models.Note
 import kotlinx.coroutines.flow.Flow
+import java.util.UUID
 import javax.inject.Inject
 
 class NotesRepository @Inject constructor(
@@ -14,6 +15,7 @@ class NotesRepository @Inject constructor(
 
     suspend fun addNote(title: String, text: String) {
         val note = Note(
+            id = UUID.randomUUID().toString(),
             title = title,
             text = text
         )
@@ -22,5 +24,12 @@ class NotesRepository @Inject constructor(
 
     suspend fun deleteNote(id: String) {
         service.deleteNote(id)
+    }
+
+    suspend fun getNote(id: String): Note? =
+        service.getNote(id)
+
+    suspend fun update(note: Note) {
+        service.update(note)
     }
 }

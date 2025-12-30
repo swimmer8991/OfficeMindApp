@@ -119,19 +119,23 @@ fun ChatBubble(message: ChatMessage) {
             Box(modifier = Modifier.padding(14.dp)) {
                 when (message) {
                     is ChatMessage.User -> {
-                        Text(
-                            text = message.text,
-                            color = textColor,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+                        SelectionContainer {
+                            Text(
+                                text = message.text,
+                                color = textColor,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
                     }
 
                     is ChatMessage.Ai -> {
-                        MarkdownText(
-                            markdown = message.text,
-                            color = textColor,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+                        SelectionContainer {
+                            MarkdownText(
+                                markdown = message.text,
+                                color = textColor,
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        }
                     }
 
                     ChatMessage.Typing -> {

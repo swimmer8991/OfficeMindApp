@@ -17,12 +17,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.officemind.ui.aichat.AiChatScreen
 import com.example.officemind.ui.notes.AddNoteScreen
+import com.example.officemind.ui.notes.NoteEditScreen
 import com.example.officemind.ui.notes.NotesScreen
 import com.example.officemind.ui.settings.LogoutScreen
 
@@ -96,6 +99,15 @@ fun MainScreen(
                 AddNoteScreen(
                     onSave = { navController.popBackStack() }
                 )
+            }
+
+            composable(
+                route = Screen.EditNote.route,
+                arguments = listOf(
+                    navArgument("noteId") { type = NavType.StringType }
+                )
+            ) {
+                NoteEditScreen()
             }
 
             composable(Screen.Profile.route) {

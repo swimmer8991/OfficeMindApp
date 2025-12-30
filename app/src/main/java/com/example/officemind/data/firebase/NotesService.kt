@@ -33,6 +33,28 @@ class FirebaseNotesService(
             .await()
     }
 
+    suspend fun getNote(noteId: String): Note? {
+        val uid = auth.currentUser?.uid
+            ?: return null
+
+        val snapshot = firestore
+            .collection("users")
+            .document(uid)
+            .collection("notes")
+            .document(noteId)
+            .get()
+            .await()
+
+        return snapshot.toObject(Note::class.java)
+    }
+
+    suspend fun update(note: Note) {
+        firestore.collection("notes")
+            .document(note.id)
+            .set(note)
+            .await()
+    }
+
     fun observeNotes(): Flow<List<Note>> = callbackFlow {
         val listener = userNotesCollection()
             .orderBy("timestamp", Query.Direction.DESCENDING)

@@ -1,0 +1,43 @@
+package com.example.officemind.ui.notes
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.officemind.data.repository.NotesRepository
+import com.example.officemind.domain.models.Note
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class NoteEditViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val repo: NotesRepository
+) : ViewModel() {
+
+    private val noteId: String = savedStateHandle["noteId"]!!
+
+    private val _note = MutableStateFlow<Note?>(null)
+    val note = _note.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _note.value = repo.getNote(noteId)
+        }
+    }
+
+    fun update(title: String, text: String) {
+        _note.value = _note.value?.copy(
+            title = title,
+            text = text
+        )
+
+        _note.value?.let {
+            viewModelScope.launch {
+                repo.update(it)
+            }
+        }
+    }
+}

@@ -77,8 +77,21 @@ fun MainScreen(
 ) {
     val navController = rememberNavController()
 
+    val navBackStackEntry = navController.currentBackStackEntryAsState().value
+    val currentRoute = navBackStackEntry?.destination?.route
+    
+    val showBottomBar = currentRoute in listOf(
+        Screen.Notes.route,
+        Screen.AiChat.route,
+        Screen.Profile.route
+    )
+
     Scaffold(
-        bottomBar = { BottomBar(navController) }
+        bottomBar = { 
+            if (showBottomBar) {
+                BottomBar(navController)
+            }
+        }
     ) { padding ->
 
         NavHost(

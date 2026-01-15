@@ -10,7 +10,10 @@ import com.google.ai.client.generativeai.type.content
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -19,71 +22,66 @@ class AiChatViewModel @Inject constructor(
     private val repository: AiRepository
 ) : ViewModel() {
 
-    /** UI messages */
-    private val _messages = MutableStateFlow<List<ChatMessage>>(emptyList())
-    val messages = _messages.asStateFlow()
+    /** Firestore History */
+    private val chatHistory = repository.getChatHistory()
 
-    /** Gemini history */
-    private val history = mutableListOf<Content>()
+    /** Local State for Streaming Response */
+    private val _streamingResponse = MutableStateFlow<String?>(null)
+    private val _isTyping = MutableStateFlow(false)
 
-    fun sendMessage(text: String) {
-        if (text.isBlank()) return
+    /** UI State (Combined) */
+    val messages: StateFlow<List<ChatMessage>> = combine(chatHistory, _streamingResponse, _isTyping) { history, streaming, typing ->
+        val uiMessages = history.map { dto ->
+            if (dto.role == "user") ChatMessage.User(dto.text) else ChatMessage.Ai(dto.text)
+        }.toMutableList()
 
-        // 1️⃣ UI: добавляем сообщение пользователя
-        _messages.value += ChatMessage.User(text)
+        if (streaming != null) {
+            uiMessages.add(ChatMessage.Ai(streaming))
+        } else if (typing) {
+            uiMessages.add(ChatMessage.Typing)
+        }
+        uiMessages
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-        // 2️⃣ Gemini history (temp for startChat)
-        // Note: In a real app we might want to sync this with the Repo's internal history if stateful
-        // But for this simplified flow, we pass current accumulated history + user msg to Repo?
-        // Actually, startChat(history) requires us to manage it or Repo to manage it.
-        // Let's keep managing history locally for now to pass to repo.
-        
-        // 3️⃣ UI: добавляем placeholder для ответа AI
-        _messages.value += ChatMessage.Ai("") 
+    fun sendMessage(text: String) = viewModelScope.launch {
+        if (text.isBlank()) return@launch
 
-        viewModelScope.launch {
-            try {
-                // Prepare history for API (excluding the current user message which is passed strictly as prompt?)
-                // Actually startChat takes previous history. 
-                // So we add User message to history AFTER success? 
-                // Or standard pattern: startChat(history) -> chat.sendMessage(text).
-                
-                val currentHistory = history.toList()
-                
-                // Update history with User message
-                history += content(role = "user") { text(text) }
+        // 1. Save User Message
+        repository.saveMessage(text, "user")
+        _isTyping.value = true
 
-                val sb = StringBuilder()
-                
-                repository.sendMessageStream(currentHistory, text).collect { chunk ->
-                    sb.append(chunk)
-                    // Update the last message (AI response) with new content
-                    val currentList = _messages.value.toMutableList()
-                    if (currentList.isNotEmpty() && currentList.last() is ChatMessage.Ai) {
-                        currentList[currentList.lastIndex] = ChatMessage.Ai(sb.toString())
-                    }
-                    _messages.value = currentList
-                }
-
-                // Update history with complete Ai response
-                history += content(role = "model") { text(sb.toString()) }
-
-            } catch (e: Exception) {
-                // Error handling: replace empty processing message with error
-                 val currentList = _messages.value.toMutableList()
-                 if (currentList.isNotEmpty() && currentList.last() is ChatMessage.Ai) {
-                     currentList[currentList.lastIndex] = ChatMessage.Ai("Error: ${e.message}")
-                 } else {
-                     _messages.value += ChatMessage.Ai("Error: ${e.message}")
-                 }
-                _messages.value = currentList
+        try {
+            // 2. Prepare History for Gemini
+            // We use the current Firestore history as context
+            val currentHistory = chatHistory.first().map { dto ->
+                content(role = dto.role) { text(dto.text) }
             }
+
+            // 3. Start Streaming
+            val sb = StringBuilder()
+            _isTyping.value = false
+            _streamingResponse.value = "" // Start showing empty AI bubble
+
+            repository.sendMessageStream(currentHistory, text).collect { chunk ->
+                sb.append(chunk)
+                _streamingResponse.value = sb.toString()
+            }
+
+            // 4. Save Final AI Response
+            repository.saveMessage(sb.toString(), "model")
+            
+        } catch (e: Exception) {
+            // Handle error (maybe save error message or show snackbar)
+             _streamingResponse.value = "Error: ${e.message}"
+             repository.saveMessage("Error: ${e.message}", "model")
+        } finally {
+            _streamingResponse.value = null
+            _isTyping.value = false
         }
     }
 
-    fun clearChat() {
-        history.clear()
-        _messages.value = emptyList()
+    fun clearChat() = viewModelScope.launch {
+        repository.clearChatHistory()
     }
 }
 

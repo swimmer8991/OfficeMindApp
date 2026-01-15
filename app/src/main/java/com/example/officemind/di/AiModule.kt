@@ -13,5 +13,8 @@ object AiModule {
 
     @Provides
     @Singleton
-    fun provideAiRepository(): AiRepository = AiRepository()
+    fun provideAiRepository(
+        firestore: com.google.firebase.firestore.FirebaseFirestore,
+        auth: com.google.firebase.auth.FirebaseAuth
+    ): AiRepository = AiRepository(firestore, auth)
 }

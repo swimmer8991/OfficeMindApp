@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,7 +61,8 @@ import dev.jeziellago.compose.markdowntext.MarkdownText
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AiChatScreen(
-    viewModel: AiChatViewModel = hiltViewModel()
+    viewModel: AiChatViewModel = hiltViewModel(),
+    onCreateNote: (String) -> Unit = {}
 ) {
     val messages by viewModel.messages.collectAsState()
 
@@ -103,7 +105,7 @@ fun AiChatScreen(
                 reverseLayout = true
             ) {
                 items(messages.reversed()) { msg ->
-                    ChatBubble(msg)
+                    ChatBubble(msg, onCreateNote)
                     Spacer(Modifier.height(16.dp))
                 }
             }
@@ -163,7 +165,10 @@ fun AiChatScreen(
 }
 
 @Composable
-fun ChatBubble(message: ChatMessage) {
+fun ChatBubble(
+    message: ChatMessage,
+    onCreateNote: (String) -> Unit
+) {
     val isUser = message is ChatMessage.User
     
     // Improved Colors
@@ -207,39 +212,56 @@ fun ChatBubble(message: ChatMessage) {
             Spacer(Modifier.width(8.dp))
         }
 
-        Surface(
-            shape = shape,
-            color = backgroundColor,
-            tonalElevation = 2.dp,
-            modifier = Modifier
-                .widthIn(max = 300.dp)
-                .padding(bottom = 4.dp)
-        ) {
-            Box(modifier = Modifier.padding(14.dp)) {
-                when (message) {
-                    is ChatMessage.User -> {
-                        SelectionContainer {
-                            Text(
-                                text = message.text,
-                                color = textColor,
-                                style = MaterialTheme.typography.bodyLarge
-                            )
+        Column(horizontalAlignment = if (isUser) Alignment.End else Alignment.Start) {
+            Surface(
+                shape = shape,
+                color = backgroundColor,
+                tonalElevation = 2.dp,
+                modifier = Modifier
+                    .widthIn(max = 300.dp)
+                    .padding(bottom = 4.dp)
+            ) {
+                Box(modifier = Modifier.padding(14.dp)) {
+                    when (message) {
+                        is ChatMessage.User -> {
+                            SelectionContainer {
+                                Text(
+                                    text = message.text,
+                                    color = textColor,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            }
+                        }
+
+                        is ChatMessage.Ai -> {
+                            SelectionContainer {
+                                MarkdownText(
+                                    markdown = message.text,
+                                    color = textColor,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                            }
+                        }
+
+                        ChatMessage.Typing -> {
+                            TypingDots(color = textColor)
                         }
                     }
-
-                    is ChatMessage.Ai -> {
-                        SelectionContainer {
-                            MarkdownText(
-                                markdown = message.text,
-                                color = textColor,
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                        }
-                    }
-
-                    ChatMessage.Typing -> {
-                        TypingDots(color = textColor)
-                    }
+                }
+            }
+            
+            // Note Button for AI messages
+            if (!isUser && message is ChatMessage.Ai && message.text.isNotBlank()) {
+                IconButton(
+                    onClick = { onCreateNote(message.text) },
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Create Note",
+                        tint = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
         }

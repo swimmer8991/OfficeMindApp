@@ -19,7 +19,12 @@ sealed class Screen(val route: String) {
 
     // Bottom navigation
     object Notes : Screen("notes")
-    object AddNote : Screen("add_note")
+    object AddNote : Screen("add_note?content={content}") {
+        fun create(content: String = ""): String {
+            val encoded = java.net.URLEncoder.encode(content, "UTF-8")
+            return "add_note?content=$encoded"
+        }
+    }
     object EditNote : Screen("edit_note/{noteId}") {
         fun create(noteId: String) = "edit_note/$noteId"
     }

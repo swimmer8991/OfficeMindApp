@@ -49,10 +49,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 @Composable
 fun AddNoteScreen(
     viewModel: NotesViewModel = hiltViewModel(),
-    onSave: () -> Unit
+    onSave: () -> Unit,
+    initialContent: String = ""
 ) {
     var title by rememberSaveable { mutableStateOf("") }
-    var content by rememberSaveable { mutableStateOf("") }
+    var content by rememberSaveable { mutableStateOf(initialContent) }
     var color by rememberSaveable { mutableStateOf(0xFFFFFFFF) }
     var isPinned by rememberSaveable { mutableStateOf(false) }
 

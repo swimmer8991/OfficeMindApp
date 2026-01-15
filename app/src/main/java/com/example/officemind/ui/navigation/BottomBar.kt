@@ -92,12 +92,22 @@ fun MainScreen(
             }
 
             composable(Screen.AiChat.route) {
-                TicketsScreen()
+                AiChatScreen(
+                    onCreateNote = { content ->
+                        navController.navigate(Screen.AddNote.create(content))
+                    }
+                )
             }
 
-            composable(Screen.AddNote.route) {
+            composable(
+                route = Screen.AddNote.route,
+                arguments = listOf(navArgument("content") { nullable = true; defaultValue = "" })
+            ) { backStackEntry ->
+                val rawContent = backStackEntry.arguments?.getString("content") ?: ""
+                val content = java.net.URLDecoder.decode(rawContent, "UTF-8")
                 AddNoteScreen(
-                    onSave = { navController.popBackStack() }
+                    onSave = { navController.popBackStack() },
+                    initialContent = content
                 )
             }
 

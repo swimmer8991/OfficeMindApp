@@ -107,7 +107,7 @@ fun MainScreen(
                     navArgument("noteId") { type = NavType.StringType }
                 )
             ) {
-                NoteEditScreen()
+                NoteEditScreen(navController = navController)
             }
 
             composable(Screen.Profile.route) {

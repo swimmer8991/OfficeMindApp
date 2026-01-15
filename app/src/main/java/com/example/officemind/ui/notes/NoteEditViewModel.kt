@@ -28,16 +28,19 @@ class NoteEditViewModel @Inject constructor(
         }
     }
 
-    fun update(title: String, text: String) {
-        _note.value = _note.value?.copy(
-            title = title,
-            text = text
-        )
+    fun update(title: String, text: String, color: Long, isPinned: Boolean) {
+        val current = _note.value ?: return
 
-        _note.value?.let {
-            viewModelScope.launch {
-                repo.update(it)
-            }
+        val updatedNote = current.copy(
+            title = title,
+            text = text,
+            color = color,
+            isPinned = isPinned
+        )
+        _note.value = updatedNote
+
+        viewModelScope.launch {
+            repo.update(updatedNote)
         }
     }
 }

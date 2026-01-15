@@ -13,11 +13,13 @@ class NotesRepository @Inject constructor(
     fun getNotes(): Flow<List<Note>> =
         service.observeNotes()
 
-    suspend fun addNote(title: String, text: String) {
+    suspend fun addNote(title: String, text: String, color: Long, isPinned: Boolean) {
         val note = Note(
             id = UUID.randomUUID().toString(),
             title = title,
-            text = text
+            text = text,
+            color = color,
+            isPinned = isPinned
         )
         service.addNote(note)
     }

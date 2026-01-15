@@ -26,6 +26,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Create
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -57,6 +63,7 @@ fun NotesScreen(
     navController: NavHostController
 ) {
     val notes by viewModel.notes.collectAsState(emptyList())
+    val searchQuery by viewModel.searchQuery.collectAsState()
 
     Scaffold(
         floatingActionButton = {
@@ -77,13 +84,29 @@ fun NotesScreen(
                 .padding(padding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            Text(
-                text = "Notes",
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontWeight = FontWeight.Bold
-                ),
-                modifier = Modifier.padding(16.dp)
-            )
+            Column(Modifier.padding(16.dp)) {
+                Text(
+                    text = "Notes",
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+                Spacer(Modifier.height(8.dp))
+                // Search Bar
+                TextField(
+                    value = searchQuery,
+                    onValueChange = viewModel::onSearchQueryChanged,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Search notes...") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    )
+                )
+            }
 
             LazyColumn(
                 contentPadding = PaddingValues(12.dp),
@@ -112,7 +135,7 @@ fun SwipeableNoteCard(
     var offsetX by remember { mutableStateOf(0f) }
     val animatedOffset by animateFloatAsState(targetValue = offsetX)
 
-    val maxSwipe = 400f // смещение карточки в пикселях (на половину, например)
+    val maxSwipe = 400f 
 
     Box(modifier = Modifier
         .fillMaxWidth()
@@ -142,18 +165,22 @@ fun SwipeableNoteCard(
                 .offset { IntOffset(animatedOffset.toInt(), 0) }
                 .fillMaxWidth()
                 .shadow(
-                    elevation = 8.dp,
+                    elevation = if (note.isPinned) 12.dp else 4.dp,
                     shape = RoundedCornerShape(16.dp)
                 )
                 .background(
-                    MaterialTheme.colorScheme.surface,
+                    Color(note.color.takeIf { it != 0xFFFFFFFF } ?: 0xFFFFFFFF.toLong())
+                        .copy(alpha = 1f), // Ensure opaque
                     RoundedCornerShape(16.dp)
                 )
-                .padding(8.dp)
+                // Border for white notes to verify visibility or pinned status
+                .then(
+                     if (note.isPinned) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)) else Modifier
+                )
+                .padding(16.dp) // Adjusted padding
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures(
                         onDragEnd = {
-                            // если сместили меньше 50% - возвращаем
                             if (offsetX < maxSwipe / 2) {
                                 offsetX = 0f
                             } else {
@@ -170,17 +197,29 @@ fun SwipeableNoteCard(
                 }
         ) {
             Column {
-                Text(
-                    note.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        note.title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (note.isPinned) {
+                        Icon(
+                            imageVector = Icons.Default.Create,
+                            contentDescription = "Pinned",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
                 Spacer(Modifier.height(4.dp))
                 Text(
                     note.text,
                     style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

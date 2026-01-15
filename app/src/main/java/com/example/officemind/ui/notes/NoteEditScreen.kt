@@ -1,17 +1,36 @@
 package com.example.officemind.ui.notes
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Create
+import androidx.compose.material.icons.outlined.Create
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,9 +40,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NoteEditScreen(
-    viewModel: NoteEditViewModel = hiltViewModel()
+    viewModel: NoteEditViewModel = hiltViewModel(),
+    navController: androidx.navigation.NavController
 ) {
     val note by viewModel.note.collectAsState()
 
@@ -31,29 +52,114 @@ fun NoteEditScreen(
 
     var title by remember { mutableStateOf(note!!.title) }
     var content by remember { mutableStateOf(note!!.text) }
+    var color by remember { mutableStateOf(note!!.color) }
+    var isPinned by remember { mutableStateOf(note!!.isPinned) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        TextField(
-            value = title,
-            onValueChange = { title = it },
-            placeholder = { Text("Title") },
-            textStyle = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.fillMaxWidth()
-        )
+    val colors = listOf(
+        0xFFFFFFFF, 
+        0xFFFFCCBC, 
+        0xFFFFF9C4, 
+        0xFFC8E6C9, 
+        0xFFB3E5FC, 
+        0xFFE1BEE7, 
+        0xFFCFD8DC 
+    )
 
-        Spacer(Modifier.height(12.dp))
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Edit Note") },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, null)
+                    }
+                },
+                actions = {
+                    // Pin Button
+                    IconButton(onClick = { isPinned = !isPinned }) {
+                        Icon(
+                            imageVector = if (isPinned) Icons.Filled.Create else Icons.Outlined.Create,
+                            contentDescription = "Pin",
+                            tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
 
-        TextField(
-            value = content,
-            onValueChange = { content = it },
-            placeholder = { Text("Note") },
+                    TextButton(
+                        onClick = {
+                            viewModel.update(
+                                title = title,
+                                text = content,
+                                color = color,
+                                isPinned = isPinned
+                            )
+                            navController.popBackStack()
+                        }
+                    ) {
+                        Text("Save")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
             modifier = Modifier
-                .fillMaxSize(),
-            textStyle = MaterialTheme.typography.bodyLarge
-        )
+                .padding(padding)
+                .fillMaxSize()
+                .background(Color(color.takeIf { it != 0xFFFFFFFF } ?: 0xFFFFFFFF.toLong())) // Convert if old default
+                .padding(16.dp)
+        ) {
+            TextField(
+                value = title,
+                onValueChange = { title = it },
+                placeholder = { Text("Title") },
+                textStyle = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+             // Color Picker
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                colors.forEach { itemColor ->
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .shadow(2.dp, CircleShape)
+                            .background(Color(itemColor), CircleShape)
+                            .border(
+                                width = if (color == itemColor) 2.dp else 0.dp,
+                                color = if (color == itemColor) Color.Black else Color.Transparent,
+                                shape = CircleShape
+                            )
+                            .clickable { color = itemColor }
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            TextField(
+                value = content,
+                onValueChange = { content = it },
+                placeholder = { Text("Note") },
+                modifier = Modifier.fillMaxSize(),
+                textStyle = MaterialTheme.typography.bodyLarge,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+        }
     }
 }

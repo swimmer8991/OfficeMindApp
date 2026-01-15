@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -51,7 +52,16 @@ fun AiChatScreen(
             .fillMaxSize()
             .padding(12.dp)
     ) {
+        val listState = rememberLazyListState()
+
+        LaunchedEffect(messages.size) {
+            if (messages.isNotEmpty()) {
+                listState.animateScrollToItem(0) // 0 because reverseLayout = true
+            }
+        }
+
         LazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f),
             reverseLayout = true
         ) {

@@ -49,7 +49,7 @@ class FirebaseNotesService(
     }
 
     suspend fun update(note: Note) {
-        firestore.collection("notes")
+        userNotesCollection()
             .document(note.id)
             .set(note)
             .await()

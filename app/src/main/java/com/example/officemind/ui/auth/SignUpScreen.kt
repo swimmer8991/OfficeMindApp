@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.officemind.utils.Strings
 
 @Composable
 fun SignUpScreen(
@@ -75,14 +76,14 @@ fun SignUpScreen(
             ) {
 
                 Text(
-                    text = "Create Account",
+                    text = Strings.AUTH_CREATE_ACCOUNT,
                     style = MaterialTheme.typography.headlineSmall
                 )
 
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email") },
+                    label = { Text(Strings.AUTH_EMAIL_LABEL) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -90,7 +91,7 @@ fun SignUpScreen(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Password") },
+                    label = { Text(Strings.AUTH_PASSWORD_LABEL) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth()
@@ -99,7 +100,7 @@ fun SignUpScreen(
                 OutlinedTextField(
                     value = confirmPassword,
                     onValueChange = { confirmPassword = it },
-                    label = { Text("Confirm password") },
+                    label = { Text(Strings.AUTH_CONFIRM_PASSWORD_LABEL) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth()
@@ -112,7 +113,7 @@ fun SignUpScreen(
                         if (password != confirmPassword) {
                             Toast.makeText(
                                 context,
-                                "Passwords do not match",
+                                Strings.ERR_PASSWORDS_MISMATCH,
                                 Toast.LENGTH_SHORT
                             ).show()
                         } else {
@@ -128,7 +129,7 @@ fun SignUpScreen(
                             strokeWidth = 2.dp
                         )
                     } else {
-                        Text("Sign Up")
+                        Text(Strings.AUTH_SIGN_UP)
                     }
                 }
 
@@ -136,7 +137,7 @@ fun SignUpScreen(
                     onClick = onBack,
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
-                    Text("Back to Sign In")
+                    Text(Strings.AUTH_BACK_TO_SIGN_IN)
                 }
             }
         }

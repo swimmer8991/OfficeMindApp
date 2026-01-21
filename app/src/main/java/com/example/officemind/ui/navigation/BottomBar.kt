@@ -28,6 +28,7 @@ import com.example.officemind.ui.notes.AddNoteScreen
 import com.example.officemind.ui.notes.NoteEditScreen
 import com.example.officemind.ui.notes.NotesScreen
 import com.example.officemind.ui.settings.LogoutScreen
+import com.example.officemind.utils.Strings
 
 data class BottomNavItem(
     val screen: Screen,
@@ -36,9 +37,9 @@ data class BottomNavItem(
 )
 
 val bottomNavItems = listOf(
-    BottomNavItem(Screen.Notes, "Notes", Icons.Default.List),
-    BottomNavItem(Screen.AiChat, "AiChat", Icons.Default.MailOutline),
-    BottomNavItem(Screen.Profile, "Logout", Icons.Default.Person)
+    BottomNavItem(Screen.Notes, Strings.NOTES_TITLE, Icons.Default.List),
+    BottomNavItem(Screen.AiChat, Strings.AI_CHAT_TITLE, Icons.Default.MailOutline),
+    BottomNavItem(Screen.Profile, Strings.COMMON_LOGOUT, Icons.Default.Person)
 )
 
 @Composable

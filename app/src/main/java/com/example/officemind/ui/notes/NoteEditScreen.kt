@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.officemind.utils.Strings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +70,7 @@ fun NoteEditScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Edit Note") },
+                title = { Text(Strings.NOTES_EDIT_NOTE_TITLE) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Default.ArrowBack, null)
@@ -80,7 +81,7 @@ fun NoteEditScreen(
                     IconButton(onClick = { isPinned = !isPinned }) {
                         Icon(
                             imageVector = if (isPinned) Icons.Filled.Create else Icons.Outlined.Create,
-                            contentDescription = "Pin",
+                            contentDescription = Strings.NOTES_PIN_CONTENT_DESCRIPTION,
                             tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -96,7 +97,7 @@ fun NoteEditScreen(
                             navController.popBackStack()
                         }
                     ) {
-                        Text("Save")
+                        Text(Strings.NOTES_SAVE_BUTTON)
                     }
                 }
             )
@@ -113,7 +114,7 @@ fun NoteEditScreen(
             TextField(
                 value = title,
                 onValueChange = { title = it },
-                placeholder = { Text("Title") },
+                placeholder = { Text(Strings.NOTES_TITLE_HINT) },
                 textStyle = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.fillMaxWidth(),
                 colors = TextFieldDefaults.colors(
@@ -152,7 +153,7 @@ fun NoteEditScreen(
             TextField(
                 value = content,
                 onValueChange = { content = it },
-                placeholder = { Text("Note") },
+                placeholder = { Text(Strings.NOTES_CONTENT_HINT) },
                 modifier = Modifier.fillMaxSize(),
                 textStyle = MaterialTheme.typography.bodyLarge,
                 colors = TextFieldDefaults.colors(

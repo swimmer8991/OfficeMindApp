@@ -4,6 +4,7 @@ import com.example.officemind.data.mappers.toDomain
 import com.example.officemind.data.models.ChatMessageDto
 import com.example.officemind.domain.models.ChatMessage
 import com.example.officemind.domain.repository.AiRepository
+import com.example.officemind.utils.Constants
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.content
 import com.google.firebase.auth.FirebaseAuth
@@ -26,9 +27,9 @@ class AiRepositoryImpl @Inject constructor(
 ) : AiRepository {
 
     private fun userChatCollection() =
-        firestore.collection("users")
+        firestore.collection(Constants.COLLECTION_USERS)
             .document(auth.currentUser!!.uid)
-            .collection("chat_history")
+            .collection(Constants.COLLECTION_CHAT_HISTORY)
 
     override fun getChatHistory(): Flow<List<ChatMessage>> = callbackFlow {
         val listener = userChatCollection()

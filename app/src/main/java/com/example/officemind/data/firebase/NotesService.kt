@@ -4,6 +4,7 @@ import com.example.officemind.data.mappers.toDomain
 import com.example.officemind.data.mappers.toDto
 import com.example.officemind.data.models.NoteDto
 import com.example.officemind.domain.models.Note
+import com.example.officemind.utils.Constants
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
@@ -18,9 +19,9 @@ class FirebaseNotesService(
 ) {
 
     private fun userNotesCollection() =
-        firestore.collection("users")
+        firestore.collection(Constants.COLLECTION_USERS)
             .document(auth.currentUser!!.uid)
-            .collection("notes")
+            .collection(Constants.COLLECTION_NOTES)
 
     suspend fun addNote(note: Note) {
         val dto = note.toDto()
@@ -42,9 +43,9 @@ class FirebaseNotesService(
             ?: return null
 
         val snapshot = firestore
-            .collection("users")
+            .collection(Constants.COLLECTION_USERS)
             .document(uid)
-            .collection("notes")
+            .collection(Constants.COLLECTION_NOTES)
             .document(noteId)
             .get()
             .await()

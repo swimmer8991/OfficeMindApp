@@ -3,6 +3,8 @@ package com.example.officemind.ui.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.officemind.domain.repository.AuthRepository
+import com.example.officemind.utils.Strings
+import com.example.officemind.utils.Validators
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,21 +27,39 @@ class AuthViewModel @Inject constructor(
     val state: StateFlow<AuthState> = _state
 
     fun signIn(email: String, password: String) {
+        if (!Validators.isValidEmail(email)) {
+            _state.value = AuthState.Error(Strings.ERR_INVALID_EMAIL)
+            return
+        }
+        if (!Validators.isValidPassword(password)) {
+            _state.value = AuthState.Error(Strings.ERR_INVALID_PASSWORD)
+            return
+        }
+
         viewModelScope.launch {
             _state.value = AuthState.Loading
             repo.signIn(email, password).fold(
                 onSuccess = { _state.value = AuthState.Success },
-                onFailure = { e -> _state.value = AuthState.Error("Ошибка: ${e.localizedMessage}") }
+                onFailure = { e -> _state.value = AuthState.Error(String.format(Strings.ERR_SIGN_IN_FAILED, e.localizedMessage)) }
             )
         }
     }
 
     fun signUp(email: String, password: String) {
+        if (!Validators.isValidEmail(email)) {
+            _state.value = AuthState.Error(Strings.ERR_INVALID_EMAIL)
+            return
+        }
+        if (!Validators.isValidPassword(password)) {
+            _state.value = AuthState.Error(Strings.ERR_INVALID_PASSWORD)
+            return
+        }
+
         viewModelScope.launch {
             _state.value = AuthState.Loading
             repo.signUp(email, password).fold(
                 onSuccess = { _state.value = AuthState.Success },
-                onFailure = { e -> _state.value = AuthState.Error(e.localizedMessage ?: "Sign up error") }
+                onFailure = { e -> _state.value = AuthState.Error(e.localizedMessage ?: Strings.ERR_SIGN_UP_FAILED) }
             )
         }
     }

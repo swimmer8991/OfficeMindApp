@@ -59,6 +59,7 @@ import com.example.officemind.ui.components.SocialSignInButton
 import kotlinx.coroutines.delay
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.officemind.ui.components.PulsingLoader
+import com.example.officemind.utils.Strings
 
 
 @Composable
@@ -166,19 +167,19 @@ fun SignInScreen(
                                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("Welcome", style = typography.titleMedium, modifier = Modifier.semantics { contentDescription = "welcome" })
+                                Text(Strings.AUTH_WELCOME_BACK, style = typography.titleMedium, modifier = Modifier.semantics { contentDescription = "welcome" })
                             }
                         }
 
                         Spacer(Modifier.height(12.dp))
 
                         Text(
-                            text = "Welcome back",
+                            text = Strings.AUTH_WELCOME_BACK,
                             style = typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "Sign in to continue",
+                            text = Strings.AUTH_SIGN_IN_CONTINUE,
                             style = typography.bodyMedium.copy(fontSize = 14.sp),
                             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
                         )
@@ -229,7 +230,7 @@ fun SignInScreen(
                                     horizontalArrangement = Arrangement.End
                                 ) {
                                     TextButton(onClick = onForgotPassword) {
-                                        Text("Forgot password?", style = typography.bodySmall)
+                                        Text(Strings.AUTH_FORGOT_PASSWORD, style = typography.bodySmall)
                                     }
                                 }
 
@@ -256,7 +257,7 @@ fun SignInScreen(
                                         )
                                         Spacer(Modifier.width(8.dp))
                                     }
-                                    Text("Sign in", style = typography.labelLarge)
+                                    Text(Strings.AUTH_SIGN_IN, style = typography.labelLarge)
                                 }
 
                                 Spacer(Modifier.height(12.dp))
@@ -272,7 +273,7 @@ fun SignInScreen(
                                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     SocialSignInButton(
-                                        label = "Google",
+                                        label = Strings.AUTH_GOOGLE,
                                         icon = null, // replace with painterResource if available
                                         onClick = { /* TODO: Google sign-in */ },
                                         modifier = Modifier.weight(1f)
@@ -287,10 +288,10 @@ fun SignInScreen(
                                     horizontalArrangement = Arrangement.Center,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("Don't have an account? ", style = typography.bodyMedium)
+                                    Text(Strings.AUTH_NO_ACCOUNT, style = typography.bodyMedium)
                                     TextButton(onClick = onSignUpClick) {
                                         Text(
-                                            "Sign up",
+                                            Strings.AUTH_SIGN_UP,
                                             style = typography.bodyMedium.copy(color = MaterialTheme.colorScheme.primary),
                                         )
                                     }
@@ -311,7 +312,7 @@ fun SignInScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    "By continuing you agree to our Terms & Privacy",
+                    Strings.AUTH_TERMS_PRIVACY,
                     style = typography.bodySmall.copy(color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
                 )
             }

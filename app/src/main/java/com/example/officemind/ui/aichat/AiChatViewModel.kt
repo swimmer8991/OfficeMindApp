@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.officemind.utils.Strings
 
 @HiltViewModel
 class AiChatViewModel @Inject constructor(
@@ -65,8 +66,9 @@ class AiChatViewModel @Inject constructor(
             sendMessageUseCase.saveAiResponse(sb.toString())
             
         } catch (e: Exception) {
-             _streamingResponse.value = "Error: ${e.message}"
-             sendMessageUseCase.saveAiResponse("Error: ${e.message}")
+             val errorMsg = String.format(Strings.AI_CHAT_ERROR_PREFIX, e.message)
+             _streamingResponse.value = errorMsg
+             sendMessageUseCase.saveAiResponse(errorMsg)
         } finally {
             _streamingResponse.value = null
             _isTyping.value = false

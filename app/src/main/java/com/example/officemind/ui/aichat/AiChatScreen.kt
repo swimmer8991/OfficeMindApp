@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.delay
 import dev.jeziellago.compose.markdowntext.MarkdownText
+import com.example.officemind.utils.Strings
 
 
 
@@ -71,12 +72,12 @@ fun AiChatScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("OfficeMind AI") },
+                title = { Text(Strings.AI_CHAT_TITLE) },
                 actions = {
                     IconButton(onClick = { viewModel.clearChat() }) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "Clear Chat"
+                            contentDescription = Strings.AI_CHAT_CLEAR_HISTORY
                         )
                     }
                 }
@@ -126,7 +127,7 @@ fun AiChatScreen(
                         value = input,
                         onValueChange = { input = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("Ask OfficeMind...") },
+                        placeholder = { Text(Strings.AI_CHAT_INPUT_HINT) },
                         shape = RoundedCornerShape(24.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -154,7 +155,7 @@ fun AiChatScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = "Send",
+                            contentDescription = Strings.COMMON_SEND_CONTENT_DESCRIPTION,
                             modifier = Modifier.padding(4.dp)
                         )
                     }
@@ -258,7 +259,7 @@ fun ChatBubble(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Edit,
-                        contentDescription = "Create Note",
+                        contentDescription = Strings.AI_CHAT_CREATE_NOTE_CONTENT_DESCRIPTION,
                         tint = MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(16.dp)
                     )
@@ -276,7 +277,7 @@ fun ChatBubble(
             ) {
                 Icon(
                     imageVector = Icons.Default.AccountCircle,
-                    contentDescription = "User",
+                    contentDescription = Strings.COMMON_USER_CONTENT_DESCRIPTION,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.padding(4.dp)
                 )

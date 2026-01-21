@@ -55,6 +55,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.example.officemind.domain.models.Note
 import com.example.officemind.ui.navigation.Screen
+import com.example.officemind.utils.Strings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,7 +74,7 @@ fun NotesScreen(
                 },
                 shape = CircleShape
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Add")
+                Icon(Icons.Default.Add, contentDescription = Strings.NOTES_ADD_CONTENT_DESCRIPTION)
             }
         }
     ) { padding ->
@@ -86,7 +87,7 @@ fun NotesScreen(
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text(
-                    text = "Notes",
+                    text = Strings.NOTES_TITLE,
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Bold
                     )
@@ -97,8 +98,8 @@ fun NotesScreen(
                     value = searchQuery,
                     onValueChange = viewModel::onSearchQueryChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Search notes...") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                    placeholder = { Text(Strings.NOTES_SEARCH_HINT) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = Strings.COMMON_SEARCH_CONTENT_DESCRIPTION) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = TextFieldDefaults.colors(
@@ -155,7 +156,7 @@ fun SwipeableNoteCard(
                 onClick = { onDelete(note) },
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
             ) {
-                Text("Delete", color = Color.White)
+                Text(Strings.NOTES_DELETE_BUTTON, color = Color.White)
             }
         }
 
@@ -208,7 +209,7 @@ fun SwipeableNoteCard(
                     if (note.isPinned) {
                         Icon(
                             imageVector = Icons.Default.Create,
-                            contentDescription = "Pinned",
+                            contentDescription = Strings.NOTES_PINNED_LABEL,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )

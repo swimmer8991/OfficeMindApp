@@ -56,6 +56,7 @@ import androidx.navigation.NavHostController
 import com.example.officemind.domain.models.Note
 import com.example.officemind.ui.navigation.Screen
 import com.example.officemind.utils.Strings
+import dev.jeziellago.compose.markdowntext.MarkdownText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -217,12 +218,12 @@ fun SwipeableNoteCard(
                 }
 
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    note.text,
+                MarkdownText(
+                    markdown = note.text,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    onClick = { onClick() }
                 )
             }
         }

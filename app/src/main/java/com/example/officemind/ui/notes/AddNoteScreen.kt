@@ -1,12 +1,5 @@
 package com.example.officemind.ui.notes
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -46,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.officemind.utils.Strings
+import dev.jeziellago.compose.markdowntext.MarkdownText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +53,7 @@ fun AddNoteScreen(
     var content by rememberSaveable { mutableStateOf(initialContent) }
     var color by rememberSaveable { mutableStateOf(0xFFFFFFFF) }
     var isPinned by rememberSaveable { mutableStateOf(false) }
+    var isPreviewMode by rememberSaveable { mutableStateOf(false) }
 
     val colors = listOf(
         0xFFFFFFFF, // White
@@ -79,6 +75,11 @@ fun AddNoteScreen(
                     }
                 },
                 actions = {
+                    // Preview Toggle
+                    TextButton(onClick = { isPreviewMode = !isPreviewMode }) {
+                        Text(if (isPreviewMode) Strings.NOTES_EDIT_VIEW else Strings.NOTES_PREVIEW_VIEW)
+                    }
+
                     // Pin Button
                     IconButton(onClick = { isPinned = !isPinned }) {
                         Icon(
@@ -153,18 +154,28 @@ fun AddNoteScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            TextField(
-                value = content,
-                onValueChange = { content = it },
-                placeholder = { Text(Strings.NOTES_CONTENT_HINT) },
-                modifier = Modifier.fillMaxSize(),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
+            if (isPreviewMode) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    MarkdownText(
+                        markdown = content,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            } else {
+                TextField(
+                    value = content,
+                    onValueChange = { content = it },
+                    placeholder = { Text(Strings.NOTES_CONTENT_HINT) },
+                    modifier = Modifier.fillMaxSize(),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    )
                 )
-            )
+            }
         }
     }
 }

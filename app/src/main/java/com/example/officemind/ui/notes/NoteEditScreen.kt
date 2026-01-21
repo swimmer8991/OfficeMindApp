@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.officemind.utils.Strings
+import dev.jeziellago.compose.markdowntext.MarkdownText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +57,7 @@ fun NoteEditScreen(
     var content by remember { mutableStateOf(note!!.text) }
     var color by remember { mutableStateOf(note!!.color) }
     var isPinned by remember { mutableStateOf(note!!.isPinned) }
+    var isPreviewMode by remember { mutableStateOf(false) }
 
     val colors = listOf(
         0xFFFFFFFF, 
@@ -77,6 +79,11 @@ fun NoteEditScreen(
                     }
                 },
                 actions = {
+                    // Preview Toggle
+                    TextButton(onClick = { isPreviewMode = !isPreviewMode }) {
+                        Text(if (isPreviewMode) Strings.NOTES_EDIT_VIEW else Strings.NOTES_PREVIEW_VIEW)
+                    }
+
                     // Pin Button
                     IconButton(onClick = { isPinned = !isPinned }) {
                         Icon(
@@ -150,19 +157,29 @@ fun NoteEditScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            TextField(
-                value = content,
-                onValueChange = { content = it },
-                placeholder = { Text(Strings.NOTES_CONTENT_HINT) },
-                modifier = Modifier.fillMaxSize(),
-                textStyle = MaterialTheme.typography.bodyLarge,
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
+            if (isPreviewMode) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    MarkdownText(
+                        markdown = content,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            } else {
+                TextField(
+                    value = content,
+                    onValueChange = { content = it },
+                    placeholder = { Text(Strings.NOTES_CONTENT_HINT) },
+                    modifier = Modifier.fillMaxSize(),
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    )
                 )
-            )
+            }
         }
     }
 }

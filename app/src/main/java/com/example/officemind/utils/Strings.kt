@@ -38,6 +38,8 @@ object Strings {
     const val NOTES_CONTENT_HINT = "Note"
     const val NOTES_PIN_CONTENT_DESCRIPTION = "Pin"
     const val NOTES_PINNED_LABEL = "Pinned"
+    const val NOTES_EDIT_VIEW = "Edit"
+    const val NOTES_PREVIEW_VIEW = "Preview"
 
     // AI Chat
     const val AI_CHAT_TITLE = "OfficeMind AI"

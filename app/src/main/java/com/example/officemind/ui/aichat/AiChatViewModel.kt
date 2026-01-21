@@ -1,44 +1,43 @@
 package com.example.officemind.ui.aichat
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.example.officemind.BuildConfig
-import com.example.officemind.data.repository.AiRepository
-import com.google.ai.client.generativeai.GenerativeModel
-import com.google.ai.client.generativeai.type.Content
-import com.google.ai.client.generativeai.type.content
+import com.example.officemind.domain.usecases.ai.ClearChatHistoryUseCase
+import com.example.officemind.domain.usecases.ai.GetChatHistoryUseCase
+import com.example.officemind.domain.usecases.ai.SendMessageUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 
 @HiltViewModel
 class AiChatViewModel @Inject constructor(
-    private val repository: AiRepository
+    private val sendMessageUseCase: SendMessageUseCase,
+    private val getChatHistoryUseCase: GetChatHistoryUseCase,
+    private val clearChatHistoryUseCase: ClearChatHistoryUseCase
 ) : ViewModel() {
 
     /** Firestore History */
-    private val chatHistory = repository.getChatHistory()
+    private val chatHistory = getChatHistoryUseCase()
 
     /** Local State for Streaming Response */
     private val _streamingResponse = MutableStateFlow<String?>(null)
     private val _isTyping = MutableStateFlow(false)
 
     /** UI State (Combined) */
-    val messages: StateFlow<List<ChatMessage>> = combine(chatHistory, _streamingResponse, _isTyping) { history, streaming, typing ->
+    val messages: StateFlow<List<ChatUiMessage>> = combine(chatHistory, _streamingResponse, _isTyping) { history, streaming, typing ->
         val uiMessages = history.map { dto ->
-            if (dto.role == "user") ChatMessage.User(dto.text) else ChatMessage.Ai(dto.text)
+            if (dto.role == "user") ChatUiMessage.User(dto.text) else ChatUiMessage.Ai(dto.text)
         }.toMutableList()
 
         if (streaming != null) {
-            uiMessages.add(ChatMessage.Ai(streaming))
+            uiMessages.add(ChatUiMessage.Ai(streaming))
         } else if (typing) {
-            uiMessages.add(ChatMessage.Typing)
+            uiMessages.add(ChatUiMessage.Typing)
         }
         uiMessages
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -46,34 +45,28 @@ class AiChatViewModel @Inject constructor(
     fun sendMessage(text: String) = viewModelScope.launch {
         if (text.isBlank()) return@launch
 
-        // 1. Save User Message
-        repository.saveMessage(text, "user")
         _isTyping.value = true
 
         try {
-            // 2. Prepare History for Gemini
-            // We use the current Firestore history as context
-            val currentHistory = chatHistory.first().map { dto ->
-                content(role = dto.role) { text(dto.text) }
-            }
+            // 1. Get current history for context
+            val currentHistory = getChatHistoryUseCase.getCurrentHistory()
 
-            // 3. Start Streaming
+            // 2. Start Streaming via Use Case
             val sb = StringBuilder()
             _isTyping.value = false
             _streamingResponse.value = "" // Start showing empty AI bubble
 
-            repository.sendMessageStream(currentHistory, text).collect { chunk ->
+            sendMessageUseCase(currentHistory, text).collect { chunk ->
                 sb.append(chunk)
                 _streamingResponse.value = sb.toString()
             }
 
-            // 4. Save Final AI Response
-            repository.saveMessage(sb.toString(), "model")
+            // 3. Save Final AI Response
+            sendMessageUseCase.saveAiResponse(sb.toString())
             
         } catch (e: Exception) {
-            // Handle error (maybe save error message or show snackbar)
              _streamingResponse.value = "Error: ${e.message}"
-             repository.saveMessage("Error: ${e.message}", "model")
+             sendMessageUseCase.saveAiResponse("Error: ${e.message}")
         } finally {
             _streamingResponse.value = null
             _isTyping.value = false
@@ -81,12 +74,6 @@ class AiChatViewModel @Inject constructor(
     }
 
     fun clearChat() = viewModelScope.launch {
-        repository.clearChatHistory()
+        clearChatHistoryUseCase()
     }
-}
-
-sealed class ChatMessage {
-    data class User(val text: String) : ChatMessage()
-    data class Ai(val text: String) : ChatMessage()
-    object Typing : ChatMessage()
 }

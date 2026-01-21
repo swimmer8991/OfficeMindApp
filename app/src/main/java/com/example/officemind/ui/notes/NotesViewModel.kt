@@ -2,7 +2,7 @@ package com.example.officemind.ui.notes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.officemind.data.repository.NotesRepository
+import com.example.officemind.domain.repository.NoteRepository
 import com.example.officemind.domain.models.Note
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.onStart
 
 @HiltViewModel
 class NotesViewModel @Inject constructor(
-    private val repo: NotesRepository
+    private val repo: NoteRepository
 ) : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")

@@ -166,20 +166,20 @@ fun AiChatScreen(
 
 @Composable
 fun ChatBubble(
-    message: ChatMessage,
+    message: ChatUiMessage,
     onCreateNote: (String) -> Unit
 ) {
-    val isUser = message is ChatMessage.User
+    val isUser = message is ChatUiMessage.User
     
     // Improved Colors
     val backgroundColor = when (message) {
-        is ChatMessage.User -> MaterialTheme.colorScheme.primaryContainer
-        is ChatMessage.Ai,
-        ChatMessage.Typing -> MaterialTheme.colorScheme.surfaceVariant
+        is ChatUiMessage.User -> MaterialTheme.colorScheme.primaryContainer
+        is ChatUiMessage.Ai,
+        ChatUiMessage.Typing -> MaterialTheme.colorScheme.surfaceVariant
     }
 
     val textColor = when (message) {
-        is ChatMessage.User -> MaterialTheme.colorScheme.onPrimaryContainer
+        is ChatUiMessage.User -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -223,7 +223,7 @@ fun ChatBubble(
             ) {
                 Box(modifier = Modifier.padding(14.dp)) {
                     when (message) {
-                        is ChatMessage.User -> {
+                        is ChatUiMessage.User -> {
                             SelectionContainer {
                                 Text(
                                     text = message.text,
@@ -233,7 +233,7 @@ fun ChatBubble(
                             }
                         }
 
-                        is ChatMessage.Ai -> {
+                        is ChatUiMessage.Ai -> {
                             SelectionContainer {
                                 MarkdownText(
                                     markdown = message.text,
@@ -243,7 +243,7 @@ fun ChatBubble(
                             }
                         }
 
-                        ChatMessage.Typing -> {
+                        ChatUiMessage.Typing -> {
                             TypingDots(color = textColor)
                         }
                     }
@@ -251,7 +251,7 @@ fun ChatBubble(
             }
             
             // Note Button for AI messages
-            if (!isUser && message is ChatMessage.Ai && message.text.isNotBlank()) {
+            if (!isUser && message is ChatUiMessage.Ai && message.text.isNotBlank()) {
                 IconButton(
                     onClick = { onCreateNote(message.text) },
                     modifier = Modifier.size(32.dp)

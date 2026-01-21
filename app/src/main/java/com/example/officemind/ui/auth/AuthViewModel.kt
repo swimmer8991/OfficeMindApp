@@ -2,7 +2,7 @@ package com.example.officemind.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.officemind.data.repository.AuthRepository
+import com.example.officemind.domain.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,24 +27,20 @@ class AuthViewModel @Inject constructor(
     fun signIn(email: String, password: String) {
         viewModelScope.launch {
             _state.value = AuthState.Loading
-            try {
-                repo.signIn(email, password)
-                _state.value = AuthState.Success
-            } catch (e: Exception) {
-                _state.value = AuthState.Error("Ошибка: ${e.localizedMessage}")
-            }
+            repo.signIn(email, password).fold(
+                onSuccess = { _state.value = AuthState.Success },
+                onFailure = { e -> _state.value = AuthState.Error("Ошибка: ${e.localizedMessage}") }
+            )
         }
     }
 
     fun signUp(email: String, password: String) {
         viewModelScope.launch {
             _state.value = AuthState.Loading
-            try {
-                repo.signUp(email, password)
-                _state.value = AuthState.Success
-            } catch (e: Exception) {
-                _state.value = AuthState.Error(e.localizedMessage ?: "Sign up error")
-            }
+            repo.signUp(email, password).fold(
+                onSuccess = { _state.value = AuthState.Success },
+                onFailure = { e -> _state.value = AuthState.Error(e.localizedMessage ?: "Sign up error") }
+            )
         }
     }
 

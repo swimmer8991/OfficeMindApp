@@ -1,5 +1,8 @@
 package com.example.officemind.data.firebase
 
+import com.example.officemind.data.mappers.toDomain
+import com.example.officemind.data.mappers.toDto
+import com.example.officemind.data.models.NoteDto
 import com.example.officemind.domain.models.Note
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -20,9 +23,10 @@ class FirebaseNotesService(
             .collection("notes")
 
     suspend fun addNote(note: Note) {
+        val dto = note.toDto()
         userNotesCollection()
-            .document(note.id)
-            .set(note)
+            .document(dto.id)
+            .set(dto)
             .await()
     }
 
@@ -45,13 +49,14 @@ class FirebaseNotesService(
             .get()
             .await()
 
-        return snapshot.toObject(Note::class.java)
+        return snapshot.toObject(NoteDto::class.java)?.toDomain()
     }
 
     suspend fun update(note: Note) {
+        val dto = note.toDto()
         userNotesCollection()
-            .document(note.id)
-            .set(note)
+            .document(dto.id)
+            .set(dto)
             .await()
     }
 
@@ -62,7 +67,8 @@ class FirebaseNotesService(
                 if (error != null) {
                     close(error)
                 } else {
-                    val notes = snapshot?.toObjects(Note::class.java) ?: emptyList()
+                    val dtos = snapshot?.toObjects(NoteDto::class.java) ?: emptyList()
+                    val notes = dtos.map { it.toDomain() }
                     trySend(notes)
                 }
             }

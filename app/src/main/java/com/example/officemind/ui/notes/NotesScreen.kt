@@ -62,7 +62,7 @@ fun NotesScreen(
     viewModel: NotesViewModel = hiltViewModel(),
     navController: NavHostController
 ) {
-    val notes by viewModel.notes.collectAsState(emptyList())
+    val notes by viewModel.notes.collectAsState(emptyList<Note>())
     val searchQuery by viewModel.searchQuery.collectAsState()
 
     Scaffold(

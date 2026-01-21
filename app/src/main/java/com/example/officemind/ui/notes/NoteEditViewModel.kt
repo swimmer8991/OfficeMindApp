@@ -3,7 +3,7 @@ package com.example.officemind.ui.notes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.officemind.data.repository.NotesRepository
+import com.example.officemind.domain.repository.NoteRepository
 import com.example.officemind.domain.models.Note
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +14,7 @@ import javax.inject.Inject
 @HiltViewModel
 class NoteEditViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val repo: NotesRepository
+    private val repo: NoteRepository
 ) : ViewModel() {
 
     private val noteId: String = savedStateHandle["noteId"]!!
@@ -40,7 +40,7 @@ class NoteEditViewModel @Inject constructor(
         _note.value = updatedNote
 
         viewModelScope.launch {
-            repo.update(updatedNote)
+            repo.updateNote(updatedNote)
         }
     }
 }

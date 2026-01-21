@@ -1,6 +1,6 @@
 package com.example.officemind.data.repository
 
-import com.example.officemind.BuildConfig
+import com.example.officemind.data.mappers.toDomain
 import com.example.officemind.data.models.ChatMessageDto
 import com.example.officemind.domain.models.ChatMessage
 import com.example.officemind.domain.repository.AiRepository
@@ -21,18 +21,9 @@ import javax.inject.Singleton
 @Singleton
 class AiRepositoryImpl @Inject constructor(
     private val firestore: FirebaseFirestore,
-    private val auth: FirebaseAuth
+    private val auth: FirebaseAuth,
+    private val model: GenerativeModel
 ) : AiRepository {
-
-    private val model = GenerativeModel(
-        modelName = "gemini-2.5-flash",
-        apiKey = BuildConfig.GEMINI_API_KEY,
-        systemInstruction = content {
-            text("You are OfficeMind, a helpful and professional corporate assistant.")
-            text("You help employees with their daily tasks, notes, and general questions.")
-            text("Keep your answers concise, professional, and friendly.")
-        }
-    )
 
     private fun userChatCollection() =
         firestore.collection("users")
@@ -45,14 +36,7 @@ class AiRepositoryImpl @Inject constructor(
             .addSnapshotListener { snapshot, error ->
                 if (error == null) {
                     val dtos = snapshot?.toObjects(ChatMessageDto::class.java) ?: emptyList()
-                    val messages = dtos.map { dto ->
-                        ChatMessage(
-                            id = dto.id,
-                            text = dto.text,
-                            role = dto.role,
-                            timestamp = dto.timestamp
-                        )
-                    }
+                    val messages = dtos.map { it.toDomain() }
                     trySend(messages)
                 }
             }
@@ -71,9 +55,13 @@ class AiRepositoryImpl @Inject constructor(
 
     override suspend fun clearChatHistory() {
         val snapshot = userChatCollection().get().await()
+        if (snapshot.isEmpty) return
+        
+        val batch = firestore.batch()
         for (doc in snapshot.documents) {
-            doc.reference.delete()
+            batch.delete(doc.reference)
         }
+        batch.commit().await()
     }
 
     override fun sendMessageStream(history: List<ChatMessage>, userMessage: String): Flow<String> {

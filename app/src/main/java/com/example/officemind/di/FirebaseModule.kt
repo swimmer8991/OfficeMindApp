@@ -2,8 +2,6 @@ package com.example.officemind.di
 
 import com.example.officemind.data.firebase.FirebaseAuthService
 import com.example.officemind.data.firebase.FirebaseNotesService
-import com.example.officemind.data.repository.AuthRepository
-import com.example.officemind.data.repository.NotesRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import dagger.Module
@@ -30,16 +28,6 @@ object FirebaseModule {
     ): FirebaseAuthService =
         FirebaseAuthService(auth)
 
-    // ---------------------------------
-    // Repositories
-    // ---------------------------------
-    @Provides
-    @Singleton
-    fun provideAuthRepository(
-        service: FirebaseAuthService
-    ): AuthRepository =
-        AuthRepository(service)
-
     @Provides
     @Singleton
     fun provideFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
@@ -51,10 +39,5 @@ object FirebaseModule {
         auth: FirebaseAuth
     ) = FirebaseNotesService(firestore, auth)
 
-    @Provides
-    @Singleton
-    fun provideNotesRepository(
-        service: FirebaseNotesService
-    ) = NotesRepository(service)
 }
 

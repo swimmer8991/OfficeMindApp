@@ -1,7 +1,7 @@
 # 🧠 OfficeMind — Android Corporate Assistant
 
 OfficeMind is an Android corporate assistant app built with **Jetpack Compose**, **Firebase**, and **MVVM architecture**.  
-The app provides authentication, notes management, ticket creation, and an **AI assistant powered by Google Gemini**.
+The app provides authentication, notes management and an **AI assistant powered by Google Gemini**.
 
 ---
 
@@ -9,7 +9,6 @@ The app provides authentication, notes management, ticket creation, and an **AI 
 
 - ✅ Authentication with **Firebase Auth**
 - 📝 Notes with cloud sync via **Firebase Firestore**
-- 🎫 Ticket creation (in progress)
 - 🧠 AI Assistant based on **Google Gemini**
 - 🌙 Dark / Light theme support
 - 🧭 Navigation with **Compose Navigation**
